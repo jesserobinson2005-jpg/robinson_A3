@@ -1,10 +1,46 @@
+:root {
+    --bg: #FFF3E0;
+    --card: #FFFFFF;
+    --brown: #5C3A21;
+    --brown-dark: #3B2414;
+    --muted: #6B5646;
+    --accent: #FF7A00;
+    --accent-hover: #FF8F26;
+    --border: #F0DDC2;
+    --done: #C9B8A6;
+    --radius: 16px;
+    --shadow: 0 2px 0 rgba(92, 58, 33, 0.08), 0 6px 16px rgba(92, 58, 33, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0 auto;
-    padding: 5vw;
-    max-width: 800px;
-    background-color: #FFF3E0;
+    padding: clamp(1rem, 5vw, 2rem);
+    max-width: 640px;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--brown);
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
 }
 
 h1 {
-    color: #5C3A21; /* haha doodoo */
+    margin: 0;
+    color: var(--brown); /* haha doodoo */
+    font-size: clamp(2rem, 8vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
