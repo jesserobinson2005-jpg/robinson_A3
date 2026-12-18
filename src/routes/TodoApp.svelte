@@ -4,16 +4,26 @@
 
     let todoItem = $state('');
     let todoList = $state([]);
+    let reduceMotion = $state(false);
 
     onMount(() => {
-        const storedList = localStorage.getItem('storedList');
-        if (storedList) {
-            todoList = JSON.parse(storedList);
+        reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try {
+            const storedList = localStorage.getItem('storedList');
+            if (storedList) {
+                todoList = JSON.parse(storedList);
+            }
+        } catch (error) {
+            console.error('Could not read saved list', error);
         }
     });
 
     function updateStorage() {
-        localStorage.setItem('storedList', JSON.stringify(todoList));
+        try {
+            localStorage.setItem('storedList', JSON.stringify(todoList));
+        } catch (error) {
+            console.error('Could not save list', error);
+        }
     }
 
     function addItem(event) {
@@ -41,9 +51,11 @@
     let percent = $derived(
         todoList.length ? Math.round((doneList.length / todoList.length) * 100) : 0
     );
+    let ms = $derived(reduceMotion ? 0 : 220);
 </script>
 
 <form class="add-form" onsubmit={addItem}>
+    <label class="sr-only" for="todo-item">New to-do item</label>
     <input
         type="text"
         name="todo-item"
@@ -55,37 +67,43 @@
     <button type="submit" class="add-btn">Add</button>
 </form>
 
-<section class="progress">
+<section class="progress" aria-label="Progress">
     <p class="count"><strong>{doneList.length}</strong> of {todoList.length} done</p>
-    <div class="track">
+    <div class="track" aria-hidden="true">
         <div class="fill" style="width: {percent}%"></div>
     </div>
 </section>
 
 {#if todoList.length === 0}
-    <p class="empty">
+    <p class="empty" in:fly={{ y: 10, duration: ms }}>
         Nothing to doo!<br />
         <span>Add your first item above.</span>
+    </p>
+{:else if openList.length === 0}
+    <p class="empty" in:fly={{ y: 10, duration: ms }}>
+        All done, nice doo-ing!<br />
+        <span>Add something new or clear your list below.</span>
     </p>
 {/if}
 
 <ul class="todo-list">
     {#each openList as item (item)}
-        <li class="card" in:fly={{ y: -12, duration: 220 }} out:slide={{ duration: 220 }}>
+        <li class="card" in:fly={{ y: -12, duration: ms }} out:slide={{ duration: ms }}>
             <input
                 type="checkbox"
                 class="check"
                 checked={item.done}
                 onchange={() => toggleItem(item)}
+                aria-label="Mark “{item.text}” as done"
             />
             <span class="text">{item.text}</span>
             <button
                 type="button"
                 class="trash"
                 onclick={() => removeItem(item)}
-                aria-label="Delete"
+                aria-label="Delete “{item.text}”"
             >
-                <svg viewBox="0 0 24 24" width="22" height="22">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                     <path
                         d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9z"
                         fill="currentColor"
@@ -97,25 +115,26 @@
 </ul>
 
 {#if doneList.length > 0}
-    <div class="done-list">
+    <div class="done-list" transition:slide={{ duration: ms }}>
         <h2>Done Items</h2>
         <ul class="todo-list">
             {#each doneList as item (item)}
-                <li class="card is-done" in:fly={{ y: 12, duration: 220 }} out:slide={{ duration: 220 }}>
+                <li class="card is-done" in:fly={{ y: 12, duration: ms }} out:slide={{ duration: ms }}>
                     <input
                         type="checkbox"
                         class="check"
                         checked={item.done}
                         onchange={() => toggleItem(item)}
+                        aria-label="Mark “{item.text}” as not done"
                     />
                     <span class="text done">{item.text}</span>
                     <button
                         type="button"
                         class="trash"
                         onclick={() => removeItem(item)}
-                        aria-label="Delete"
+                        aria-label="Delete “{item.text}”"
                     >
-                        <svg viewBox="0 0 24 24" width="22" height="22">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                             <path
                                 d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9z"
                                 fill="currentColor"
@@ -129,7 +148,17 @@
 {/if}
 
 <style>
-    /* Add form */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
     .add-form {
         display: flex;
         gap: 0.5rem;
@@ -188,7 +217,7 @@
         outline-offset: 3px;
     }
 
-    /* Progress */
+    /* progess */
     .progress {
         margin: 1.25rem 0 1rem;
     }
@@ -212,7 +241,6 @@
         transition: width 0.3s ease;
     }
 
-    /* Empty state */
     .empty {
         margin: 1.5rem 0;
         padding: 1.5rem;
@@ -229,7 +257,6 @@
         font-weight: 400;
     }
 
-    /* List + cards */
     .todo-list {
         display: flex;
         flex-direction: column;
@@ -320,7 +347,7 @@
         outline-offset: 3px;
     }
 
-    /* Trash button (44px tap target) */
+    /* garbage button */
     .trash {
         display: grid;
         place-content: center;

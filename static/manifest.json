@@ -1,0 +1,14 @@
+{
+  "name": "What to DooDoo",
+  "short_name": "DooDoo",
+  "description": "A playful to-do list that works offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF3E0",
+  "theme_color": "#FF7A00",
+  "icons": [
+    { "src": "/doodoo192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/doodoo512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
